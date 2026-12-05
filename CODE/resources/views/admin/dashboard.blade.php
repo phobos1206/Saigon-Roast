@@ -53,9 +53,9 @@
                     <tbody>
                         @forelse($recentOrders as $order)
                             <tr>
-                                <td class="fw-semibold">#{{ $order->order_code }}</td>
+                                <td class="fw-semibold">#{{ $order->order_number }}</td>
                                 <td>{{ $order->customer_name }}</td>
-                                <td>{{ number_format($order->total_amount) }} đ</td>
+                                <td>{{ number_format($order->total) }} đ</td>
                                 <td>
                                     <span class="badge {{ $order->status->badgeClass() }}">
                                         {{ $order->status->label() }}
