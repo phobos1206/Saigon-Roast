@@ -13,24 +13,24 @@ class ReportController extends Controller
 {
     public function index(Request $request)
     {
-        $fromDate = $request->input('from_date', now()->startOfMonth()->toDateString());
-        $toDate = $request->input('to_date', now()->toDateString());
+        [$fromDate, $toDate] = $this->dateRange($request);
 
         $baseQuery = Order::betweenDates($fromDate, $toDate);
 
-        $totalOrders = (clone $baseQuery)->count();
+        $totalOrders     = (clone $baseQuery)->count();
         $completedOrders = (clone $baseQuery)->status(OrderStatus::Completed->value)->count();
         $cancelledOrders = (clone $baseQuery)->status(OrderStatus::Cancelled->value)->count();
-        $totalRevenue = (clone $baseQuery)->revenue()->sum('total_amount');
+        $totalRevenue    = (clone $baseQuery)->revenue()->sum('total');
 
+        // Doanh thu theo ngày (không tính đơn đã hủy)
         $dailySales = (clone $baseQuery)
             ->revenue()
             ->select(
                 DB::raw('DATE(created_at) as date'),
                 DB::raw('COUNT(*) as order_count'),
-                DB::raw('SUM(total_amount) as revenue')
+                DB::raw('SUM(total) as revenue')
             )
-            ->groupBy('date')
+            ->groupBy(DB::raw('DATE(created_at)'))
             ->orderBy('date', 'desc')
             ->get();
 
@@ -47,31 +47,51 @@ class ReportController extends Controller
 
     public function exportCsv(Request $request): StreamedResponse
     {
-        $fromDate = $request->input('from_date', now()->startOfMonth()->toDateString());
-        $toDate = $request->input('to_date', now()->toDateString());
+        [$fromDate, $toDate] = $this->dateRange($request);
 
-        $orders = Order::betweenDates($fromDate, $toDate)->latest()->get();
-        $fileName = "saigon-roast-orders-{$fromDate}-to-{$toDate}.csv";
+        $orders = Order::betweenDates($fromDate, $toDate)->latest()->cursor(); // không nạp hết vào RAM
 
         return response()->streamDownload(function () use ($orders) {
             $handle = fopen('php://output', 'w');
-            // Thêm BOM để Excel mở tiếng Việt không bị lỗi font
-            fprintf($handle, chr(0xEF) . chr(0xBB) . chr(0xBF));
+            // BOM để Excel mở tiếng Việt không lỗi font
+            fwrite($handle, "\xEF\xBB\xBF");
 
-            fputcsv($handle, ['Mã đơn', 'Khách hàng', 'Email', 'Loại khách', 'Tổng tiền (VND)', 'Trạng thái', 'Ngày đặt']);
+            fputcsv($handle, ['Order number', 'Customer', 'Email', 'Type', 'Total (VND)', 'Status', 'Placed at']);
 
             foreach ($orders as $order) {
                 fputcsv($handle, [
-                    $order->order_code,
-                    $order->customer_name,
-                    $order->customer_email,
+                    $order->order_number,
+                    $this->csvSafe($order->customer_name),
+                    $this->csvSafe($order->customer_email),
                     $order->user_id ? 'Member' : 'Guest',
-                    $order->total_amount,
+                    $order->total,
                     $order->status->label(),
                     $order->created_at->format('Y-m-d H:i'),
                 ]);
             }
             fclose($handle);
-        }, $fileName);
+        }, "saigon-roast-orders-{$fromDate}-to-{$toDate}.csv", [
+            'Content-Type' => 'text/csv; charset=UTF-8',
+        ]);
+    }
+
+    /** Validate khoảng ngày; mặc định từ đầu tháng đến hôm nay. */
+    private function dateRange(Request $request): array
+    {
+        $request->validate([
+            'from_date' => ['nullable', 'date'],
+            'to_date'   => ['nullable', 'date', 'after_or_equal:from_date'],
+        ]);
+
+        return [
+            $request->input('from_date') ?: now()->startOfMonth()->toDateString(),
+            $request->input('to_date') ?: now()->toDateString(),
+        ];
+    }
+
+    /** Chống CSV/Excel formula injection: ô bắt đầu bằng = + - @ sẽ bị Excel chạy như công thức. */
+    private function csvSafe(?string $value): ?string
+    {
+        return $value !== null && preg_match('/^[=+\-@\t\r]/', $value) ? "'" . $value : $value;
     }
 }
