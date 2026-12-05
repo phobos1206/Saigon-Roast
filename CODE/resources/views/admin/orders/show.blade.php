@@ -1,11 +1,11 @@
 @extends('layouts.admin')
 
-@section('title', 'Chi tiết đơn #' . $order->order_code)
+@section('title', 'Chi tiết đơn #' . $order->order_number)
 
 @section('content')
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div class="d-flex align-items-center gap-3">
-        <h2 class="fw-bold mb-0">Đơn hàng #{{ $order->order_code }}</h2>
+        <h2 class="fw-bold mb-0">Đơn hàng #{{ $order->order_number }}</h2>
         <span id="order-status-badge" class="badge fs-6 {{ $order->status->badgeClass() }}">
             {{ $order->status->label() }}
         </span>
@@ -31,7 +31,7 @@
                 <tbody>
                     @foreach($order->items as $item)
                         <tr>
-                            <td>{{ $item->product->name ?? 'Sản phẩm đã xóa' }}</td>
+                            <td>{{ $item->product_name }}</td>
                             <td>{{ number_format($item->unit_price) }} đ</td>
                             <td>{{ $item->quantity }}</td>
                             <td class="text-end">{{ number_format($item->unit_price * $item->quantity) }} đ</td>
@@ -42,29 +42,29 @@
 
             <div class="ms-auto" style="max-width: 320px;">
                 <div class="d-flex justify-content-between mb-1">
-                    <span>Tạm tính:</span>
-                    <span>{{ number_format($order->subtotal) }} đ</span>
+                    <span>Giá niêm yết:</span>
+                    <span>{{ number_format($order->guest_subtotal) }} đ</span>
                 </div>
                 @if($order->member_discount > 0)
                     <div class="d-flex justify-content-between mb-1 text-success">
-                        <span>Giảm giá thành viên (10%):</span>
+                        <span>Giảm giá thành viên:</span>
                         <span>-{{ number_format($order->member_discount) }} đ</span>
                     </div>
                 @endif
                 @if($order->coupon_discount > 0)
                     <div class="d-flex justify-content-between mb-1 text-success">
-                        <span>Mã giảm giá (Coupon):</span>
+                        <span>Mã giảm giá{{ $order->coupon_code ? ' (' . $order->coupon_code . ')' : '' }}:</span>
                         <span>-{{ number_format($order->coupon_discount) }} đ</span>
                     </div>
                 @endif
                 <div class="d-flex justify-content-between mb-2">
                     <span>Phí giao hàng cố định:</span>
-                    <span>{{ number_format($order->shipping_fee) }} đ</span>
+                    <span>{{ number_format($order->delivery_fee) }} đ</span>
                 </div>
                 <hr>
                 <div class="d-flex justify-content-between fw-bold fs-5">
                     <span>Tổng cộng:</span>
-                    <span>{{ number_format($order->total_amount) }} đ</span>
+                    <span>{{ number_format($order->total) }} đ</span>
                 </div>
             </div>
         </div>
