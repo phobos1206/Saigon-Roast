@@ -25,7 +25,7 @@ class UpdateOrderStatusRequest extends FormRequest
     {
         return [
             'status.required' => 'Vui lòng chọn trạng thái đơn hàng.',
-            'status.Illuminate\Validation\Rules\Enum' => 'Trạng thái đơn hàng không hợp lệ.',
+            'status.enum' => 'Trạng thái đơn hàng không hợp lệ.',
         ];
     }
 
