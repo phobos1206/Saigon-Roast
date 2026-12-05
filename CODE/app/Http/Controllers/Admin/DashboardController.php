@@ -11,7 +11,7 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $totalRevenue = Order::revenue()->sum('total_amount');
+        $totalRevenue = Order::revenue()->sum('total');
         $totalOrders = Order::count();
         $pendingOrders = Order::status(OrderStatus::Pending->value)->count();
         $totalProducts = Product::count();
