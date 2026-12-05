@@ -3,6 +3,7 @@
 namespace App\Models\Traits;
 
 use App\Enums\OrderStatus;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
@@ -33,7 +34,7 @@ trait HasOrderScopes
         $like = "%{$escaped}%";
 
         return $query->where(function (Builder $q) use ($like) {
-            $q->where('order_code', 'like', $like)
+            $q->where('order_number', 'like', $like)
               ->orWhere('customer_name', 'like', $like)
               ->orWhere('customer_email', 'like', $like);
         });
@@ -42,11 +43,11 @@ trait HasOrderScopes
     public function scopeBetweenDates(Builder $query, ?string $fromDate, ?string $toDate): Builder
     {
         if (filled($fromDate)) {
-            $query->whereDate('created_at', '>=', $fromDate);
+            $query->where('created_at', '>=', Carbon::parse($fromDate)->startOfDay());
         }
 
         if (filled($toDate)) {
-            $query->whereDate('created_at', '<=', $toDate);
+            $query->where('created_at', '<=', Carbon::parse($toDate)->endOfDay());
         }
 
         return $query;
