@@ -1,0 +1,161 @@
+/* Checkout module styles. Topics used: CSS variables, selectors, pseudo-classes / pseudo-elements,
+   flexbox (header), grid (page layout), responsive design (media query). */
+
+:root {
+    --brown: #4b2e1e;
+    --cream: #faf5ee;
+    --accent: #c8702a;
+    --accent-dark: #a65a1f;
+    --text: #2b2b2b;
+    --muted: #6b6b6b;
+    --border: #ddd2c4;
+    --ok: #2e7d32;
+    --danger: #b3261e;
+    --radius: 8px;
+    --gap: 1.25rem;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.5;
+    color: var(--text);
+    background: var(--cream);
+}
+
+[hidden] { display: none !important; }
+
+h1 { font-size: 1.75rem; margin: 0 0 var(--gap); color: var(--brown); }
+h2 { font-size: 1.25rem; margin: 0 0 .75rem; color: var(--brown); }
+h3 { font-size: 1rem; margin: 0 0 .5rem; }
+
+a { color: var(--accent-dark); }
+a:hover { text-decoration: none; }
+
+.container { max-width: 1040px; margin: 0 auto; padding: var(--gap); }
+.muted { color: var(--muted); font-size: .9rem; }
+.big { font-size: 2rem; font-weight: 700; margin: 0 0 1rem; }
+.narrow { max-width: 480px; }
+
+.sr-only {                       /* visible to screen readers only */
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ---- header / footer (flexbox) ---- */
+.site-header {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: .5rem;
+    padding: .75rem var(--gap); background: var(--brown);
+}
+.site-header .brand { color: #fff; font-weight: 700; font-size: 1.2rem; text-decoration: none; }
+.site-header nav { display: flex; gap: 1rem; }
+.site-header nav a { color: #f1e3d3; text-decoration: none; }
+.site-header nav a:hover { color: #fff; text-decoration: underline; }
+
+.site-footer { text-align: center; padding: var(--gap); color: var(--muted); font-size: .85rem; }
+
+/* ---- page layout (grid) ---- */
+.checkout-grid {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: var(--gap);
+    align-items: start;
+}
+
+/* ---- forms ---- */
+fieldset {
+    border: 1px solid var(--border); border-radius: var(--radius);
+    background: #fff; margin: 0 0 var(--gap); padding: 1rem 1.25rem;
+}
+legend { font-weight: 600; padding: 0 .4rem; color: var(--brown); }
+
+.field { margin-bottom: .9rem; }
+.field label { display: block; font-weight: 600; margin-bottom: .25rem; }
+.field input[required] + .error { margin-top: .25rem; }
+
+input[type="text"], input[type="email"], input[type="tel"], textarea {
+    width: 100%; padding: .55rem .7rem; font: inherit;
+    border: 1px solid var(--border); border-radius: 6px; background: #fff;
+}
+input:focus, textarea:focus, button:focus-visible {
+    outline: 3px solid rgba(200, 112, 42, .35); border-color: var(--accent);
+}
+input::placeholder { color: #aaa; }
+input:invalid:not(:placeholder-shown) { border-color: var(--danger); }   /* pseudo-classes */
+
+.radio { display: flex; align-items: center; gap: .5rem; margin-bottom: .4rem; }
+.radio label { font-weight: normal; margin: 0; }
+
+.error { color: var(--danger); font-size: .88rem; margin: 0; }
+
+/* ---- buttons ---- */
+.btn {
+    display: inline-block; padding: .55rem 1rem; font: inherit; cursor: pointer;
+    border: 1px solid var(--accent); border-radius: 6px;
+    background: #fff; color: var(--accent-dark); text-decoration: none;
+}
+.btn:hover { background: #f6e7d8; }
+.btn:disabled { opacity: .6; cursor: wait; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-ghost { border-color: var(--border); color: var(--muted); }
+.btn-block { width: 100%; font-size: 1.05rem; padding: .8rem; }
+.btn-small { padding: .2rem .6rem; font-size: .85rem; margin-top: .3rem; }
+.stack { display: grid; gap: .6rem; }
+
+/* ---- tables ---- */
+table.summary {
+    width: 100%; border-collapse: collapse; background: #fff;
+    border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+}
+.summary th, .summary td { padding: .55rem .75rem; text-align: left; }
+.summary thead th { background: var(--brown); color: #fff; }
+.summary tbody tr:nth-child(even) { background: #fbf7f1; }      /* pseudo-class */
+.summary tbody td, .summary tfoot th, .summary tfoot td { border-top: 1px solid var(--border); }
+.summary tfoot th { font-weight: normal; }
+.summary .num { text-align: right; white-space: nowrap; }
+.summary .discount th, .summary .discount td { color: var(--ok); }
+.summary .total th, .summary .total td { font-size: 1.15rem; font-weight: 700; }
+
+/* ---- cards, alerts, badges ---- */
+.card { background: #fff; border: 1px solid var(--border); border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: var(--gap); }
+.card dt { font-weight: 600; margin-top: .6rem; }
+.card dd { margin: 0; }
+address { font-style: normal; }
+
+.alert { padding: .75rem 1rem; border-radius: var(--radius); border: 1px solid; margin: 0 0 var(--gap); }
+.alert h1 { font-size: 1.3rem; margin-bottom: .3rem; }
+.alert p { margin: .2rem 0; }
+.alert-info    { background: #eef5fb; border-color: #b8d3ea; }
+.alert-success { background: #edf7ee; border-color: #a9d3ac; }
+.alert-error   { background: #fdeceb; border-color: #efb4b0; }
+
+.badge { display: inline-block; padding: .1rem .6rem; border-radius: 999px; font-size: .8rem; font-weight: 600; }
+.badge-pending    { background: #ffe9b8; color: #6a4a00; }
+.badge-processing { background: #cfe8fb; color: #0b4a75; }
+.badge-shipped    { background: #d6d3fb; color: #2d2a7a; }
+.badge-completed  { background: #cfeed2; color: #1b5e20; }
+.badge-cancelled  { background: #e3e3e3; color: #555; }
+
+/* ---- coupon box ---- */
+.coupon { margin-top: var(--gap); }
+.coupon-row { display: flex; gap: .5rem; }
+.coupon-row input { flex: 1; text-transform: uppercase; }
+#coupon-msg { min-height: 1.4em; margin: .4rem 0 0; font-size: .9rem; }
+#coupon-msg.ok    { color: var(--ok); }
+#coupon-msg.error { color: var(--danger); }
+
+.pager { display: flex; justify-content: space-between; margin-top: 1rem; }
+
+/* required marker drawn with a pseudo-element */
+.field:has(input[required]) label::after { content: " *"; color: var(--danger); }
+
+/* ---- responsive: one column on phones ---- */
+@media (max-width: 768px) {
+    .checkout-grid { grid-template-columns: 1fr; }
+    .site-header { flex-direction: column; align-items: flex-start; }
+    .coupon-row { flex-wrap: wrap; }
+}
