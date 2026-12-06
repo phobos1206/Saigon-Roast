@@ -1,40 +1,45 @@
-# Checkout & Order Flow module (Nhi)
+# Checkout & Order Flow module (Nhi) – Laravel
 
-Covers: guest + member checkout, one member price rule, fixed delivery fee, one coupon rule (AJAX apply),
+Covers: guest + member checkout, member price, fixed delivery fee, one coupon rule (AJAX apply),
 simulated payment, order confirmation, member order history, guest order lookup.
 
-## Install (copy into the Laravel project root = CODE/)
-1. Copy `app/`, `config/shop.php`, `database/migrations/`, `resources/views/`, `routes/checkout.php`, `tests/`.
-2. Add to the end of `routes/web.php`:  `require __DIR__ . '/checkout.php';`
-3. `php artisan migrate`
-4. In the cart page, link the "Checkout" button to `route('checkout.index')`.
+## Files (all owned by Nhi)
+- `app/Http/Controllers/{CheckoutController,OrderController}.php`, `app/Http/Requests/CheckoutRequest.php`
+- `app/Services/{CartService,PricingService,CheckoutService}.php`, `app/Exceptions/CheckoutException.php`, `app/Support/Money.php`
+- `app/Models/{Order,OrderItem,Coupon}.php`, `app/Enums/{OrderStatus,PaymentMethod}.php`
+- `database/migrations/2026_12_05_10000{1,2,3}_*.php` (coupons, orders, order_items), `config/shop.php`
+- `resources/views/checkout/*`, `resources/views/orders/*`, `routes/checkout.php`
+- `tests/Feature/CheckoutTest.php`, `tests/Unit/PricingServiceTest.php`
 
-## Assumptions about other members' work (change here if theirs differ)
-| Owner | Assumption | Where to adapt |
-|---|---|---|
-| Database / auth (Ngân) | `App\Models\Product` with `id, name, price (whole VND), stock`; `users` table; any logged-in user = member | `PricingService`, `CheckoutService` |
-| Product / cart (Uyên) | Cart lives in `session('cart') = [product_id => quantity]` | `app/Services/CartService.php` only |
-| Admin (Phương Anh, Thái) | `coupons` table (my migration is a placeholder: delete it if theirs exists); admin changes `orders.status` using `App\Enums\OrderStatus` | migration, `Coupon` model |
-| Layout | `layouts.app` with `@yield('content')`, Bootstrap 5, route names `login`, `cart.index` (fallback `/cart`) | views |
+## Shared with the admin area (Phuong Anh / Thai)
+- `OrderStatus` (enum) has `label()`, `badge()`/`badgeClass()`, `allowedTransitions()`, `canTransitionTo()`.
+  Flow: pending -> processing -> shipped -> completed; pending/processing can be cancelled.
+- `Order` uses the admin's trait `App\Models\Traits\HasOrderScopes` (scopes status, search, betweenDates, revenue).
+- `orders` columns used by the admin: order_number, customer_*, shipping_*, status, payment_*, guest_subtotal,
+  member_discount, subtotal, coupon_code, coupon_discount, delivery_fee, total, user_id, created_at.
 
-Optional `users` columns `phone`, `address`, `city` pre-fill the checkout form if they exist.
+## Needed from the rest of the team
+| Owner | What checkout expects |
+|---|---|
+| Laravel skeleton (project owner) | composer.json, artisan, bootstrap/, routes/web.php with `require __DIR__.'/checkout.php';` |
+| Ngan (database / auth) | `App\Models\Product` (id, name, price in whole VND, stock) and `App\Models\User`; login (`auth` middleware, route name `login`) |
+| Uyen (cart) | Cart in `session('cart') = [product_id => quantity]` (only `CartService` reads it); layout `resources/views/layouts/app.blade.php` with `@yield('content')`; route name `cart.index` (fallback `/cart`) |
+| Phuong Anh / Thai (admin) | routes `admin.*` + `admin` middleware; the `coupons` table is created by Nhi's migration (delete it if you already have one with the same columns) |
 
-## Rules implemented (all in `PricingService`)
-guest price → member price = 10% off (config `shop.member_discount_percent`) → coupon (percent or fixed, applied after member discount, never above subtotal) → + fixed delivery fee 30,000 ₫ (config `shop.delivery_fee`).
-Totals are always recalculated on the server; the browser total is display only.
+## Run
+1. Make sure the migration of `products` has an EARLIER timestamp than `2026_12_05_100003_create_order_items_table.php`
+   (rename the prefix of Nhi's migrations if not).
+2. `php artisan migrate` then `php artisan test`.
 
-## Safety
-- Order creation is one DB transaction; products are row-locked, so two buyers cannot oversell the last item.
-- Item names/prices are copied into `order_items`, so later product edits never change old orders.
-- Guests can open only orders they placed in this session or looked up with order number + email.
+## Rules (all in `PricingService`)
+guest price -> member price (10%, config `shop.member_discount_percent`) -> coupon (percent or fixed, after the
+member discount, never above the subtotal) -> + fixed delivery fee (30,000 VND, config `shop.delivery_fee`).
+Totals are always recalculated on the server.
 
-## Git workflow (suggested)
+## Git
 ```
 git checkout -b feature/checkout-order-flow
 git add CODE
-git commit -m "feat: checkout, order flow, simulated payment, order history"
+git commit -m "feat: checkout and order flow"
 git push -u origin feature/checkout-order-flow   # then open a Pull Request into main
 ```
-
-## Not done / out of scope
-Order cancellation by customer, real emails (the page says "confirmation will be sent": either send a mail or reword), admin order screens.
