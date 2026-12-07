@@ -13,6 +13,7 @@ class SaigonRoastSeeder extends Seeder
 {
     public function run(): void
     {
+
         User::updateOrCreate(
             ['email' => 'admin@saigonroast.vn'],
             [
@@ -113,7 +114,6 @@ class SaigonRoastSeeder extends Seeder
             Product::updateOrCreate(['slug' => $p['slug']], $p);
         }
 
-        // 4. Mã giảm giá mẫu
         Coupon::updateOrCreate(
             ['code' => 'SAIGON10'],
             [
