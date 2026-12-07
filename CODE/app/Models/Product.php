@@ -42,20 +42,15 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
-    /**
-     * Tính giá thành viên (giảm 10% theo config/shop.php)
-     */
     public function getMemberPriceAttribute(): int
     {
         $discountPercent = (int) config('shop.member_discount_percent', 10);
         return (int) round($this->price * (100 - $discountPercent) / 100);
     }
 
-    /**
-     * Trả về giá áp dụng dựa vào trạng thái đăng nhập
-     */
     public function effectivePrice(?User $user = null): int
     {
         return $user ? $this->member_price : (int) $this->price;
     }
 }
+
