@@ -104,3 +104,4 @@ class CheckoutTest extends TestCase
         $this->get(route('orders.confirmation', $order))->assertOk();
     }
 }
+
