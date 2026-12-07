@@ -13,7 +13,6 @@ class SaigonRoastSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Tài khoản Admin & Member mẫu
         User::updateOrCreate(
             ['email' => 'admin@saigonroast.vn'],
             [
@@ -40,7 +39,6 @@ class SaigonRoastSeeder extends Seeder
             ]
         );
 
-        // 2. Danh mục sản phẩm cà phê Việt Nam
         $catBeans = Category::updateOrCreate(
             ['slug' => 'whole-bean-coffee'],
             ['name' => 'Cà phê Hạt Nguyên Chất', 'description' => 'Cà phê hạt rang mộc từ vùng cao nguyên Việt Nam', 'is_active' => true]
@@ -56,7 +54,6 @@ class SaigonRoastSeeder extends Seeder
             ['name' => 'Phin & Dụng Cụ Pha Chế', 'description' => 'Phin nhôm truyền thống, bình Pour-over và phụ kiện', 'is_active' => true]
         );
 
-        // 3. Sản phẩm mẫu
         $products = [
             [
                 'category_id'   => $catBeans->id,
