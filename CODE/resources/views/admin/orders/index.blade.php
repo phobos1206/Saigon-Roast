@@ -1,78 +1,94 @@
 @extends('layouts.admin')
 
-@section('title', 'Quản lý đơn hàng')
+@section('title', 'Dashboard')
 
 @section('content')
-<h2 class="mb-4 fw-bold">Quản lý đơn hàng</h2>
+<h2 class="mb-4 fw-bold">Tổng quan cửa hàng</h2>
 
-<form method="GET" action="{{ route('admin.orders.index') }}" class="card p-3 mb-4">
-    <div class="row g-2">
-        <div class="col-md-5">
-            <input type="text" name="search" value="{{ request('search') }}"
-                   class="form-control" placeholder="Tìm mã đơn, tên hoặc email khách...">
-        </div>
-        <div class="col-md-4">
-            <select name="status" class="form-select">
-                <option value="">-- Tất cả trạng thái --</option>
-                @foreach(\App\Enums\OrderStatus::cases() as $statusCase)
-                    <option value="{{ $statusCase->value }}"
-                        {{ request('status') === $statusCase->value ? 'selected' : '' }}>
-                        {{ $statusCase->label() }}
-                    </option>
-                @endforeach
-            </select>
-        </div>
-        <div class="col-md-3 d-flex gap-2">
-            <button type="submit" class="btn btn-coffee flex-grow-1">Lọc</button>
-            <a href="{{ route('admin.orders.index') }}" class="btn btn-outline-secondary">Xóa lọc</a>
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card p-3">
+            <small class="text-muted">Tổng doanh thu</small>
+            <h4 class="fw-bold mt-1 text-success">{{ number_format($totalRevenue) }} đ</h4>
         </div>
     </div>
-</form>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card p-3">
+            <small class="text-muted">Tổng đơn hàng</small>
+            <h4 class="fw-bold mt-1">{{ $totalOrders }}</h4>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card p-3">
+            <small class="text-muted">Đơn chờ xử lý</small>
+            <h4 class="fw-bold mt-1 text-warning">{{ $pendingOrders }}</h4>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card p-3">
+            <small class="text-muted">Tổng sản phẩm</small>
+            <h4 class="fw-bold mt-1">{{ $totalProducts }}</h4>
+        </div>
+    </div>
+</div>
 
-<div class="card p-3">
-    <div class="table-responsive">
-        <table class="table table-hover align-middle">
-            <thead>
-                <tr>
-                    <th>Mã đơn</th>
-                    <th>Khách hàng</th>
-                    <th>Loại</th>
-                    <th>Ngày đặt</th>
-                    <th>Tổng tiền</th>
-                    <th>Trạng thái</th>
-                    <th>Thao tác</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse($orders as $order)
-                    <tr>
-                        <td class="fw-semibold">#{{ $order->order_number }}</td>
-                        <td>
-                            {{ $order->customer_name }}<br>
-                            <small class="text-muted">{{ $order->customer_email }}</small>
-                        </td>
-                        <td>
-                            <span class="badge {{ $order->user_id ? 'bg-info text-dark' : 'bg-light text-dark border' }}">
-                                {{ $order->user_id ? 'Member' : 'Guest' }}
-                            </span>
-                        </td>
-                        <td>{{ $order->created_at->format('d/m/Y H:i') }}</td>
-                        <td class="fw-semibold">{{ number_format($order->total) }} đ</td>
-                        <td>
-                            <span class="badge {{ $order->status->badgeClass() }}">
-                                {{ $order->status->label() }}
-                            </span>
-                        </td>
-                        <td>
-                            <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-sm btn-coffee">Xem / Cập nhật</a>
-                        </td>
-                    </tr>
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="card p-3">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h5 class="mb-0 fw-bold">Đơn hàng gần đây</h5>
+                <a href="{{ route('admin.orders.index') }}" class="btn btn-sm btn-outline-secondary">Xem tất cả</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Tổng tiền</th>
+                            <th>Trạng thái</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @forelse($recentOrders as $order)
+                            <tr>
+                                <td class="fw-semibold">#{{ $order->order_number }}</td>
+                                <td>{{ $order->customer_name }}</td>
+                                <td>{{ number_format($order->total) }} đ</td>
+                                <td>
+                                    <span class="badge {{ $order->status->badgeClass() }}">
+                                        {{ $order->status->label() }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ route('admin.orders.show', $order) }}" class="btn btn-sm btn-coffee">Chi tiết</a>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="5" class="text-center text-muted">Chưa có đơn hàng nào.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card p-3">
+            <h5 class="mb-3 fw-bold">Sắp hết hàng (≤ 5)</h5>
+            <ul class="list-group list-group-flush">
+                @forelse($lowStockProducts as $product)
+                    <li class="list-group-item d-flex justify-content-between align-items-center px-0">
+                        <span>{{ $product->name }}</span>
+                        <span class="badge bg-danger rounded-pill">Còn {{ $product->stock }}</span>
+                    </li>
                 @empty
-                    <tr><td colspan="7" class="text-center text-muted py-4">Không tìm thấy đơn hàng phù hợp.</td></tr>
+                    <li class="list-group-item px-0 text-muted">Tồn kho ổn định.</li>
                 @endforelse
-            </tbody>
-        </table>
+            </ul>
+        </div>
     </div>
-    <div class="mt-3">{{ $orders->links() }}</div>
 </div>
 @endsection
+
