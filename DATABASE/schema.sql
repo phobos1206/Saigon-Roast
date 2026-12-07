@@ -1,6 +1,3 @@
--- Saigon Roast Database Schema (MySQL 8.0+)
--- Owner: Trần Kim Ngân (Database Design, Auth, Customer Account & Member Pricing)
-
 CREATE TABLE `users` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   `name` VARCHAR(100) NOT NULL,
