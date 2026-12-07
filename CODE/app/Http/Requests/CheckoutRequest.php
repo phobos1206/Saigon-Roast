@@ -33,3 +33,9 @@ class CheckoutRequest extends FormRequest
         ];
     }
 }
+
+        return [
+            'phone.regex' => 'Enter a valid Vietnamese phone number, e.g. 0901234567 or +84901234567.',
+        ];
+    }
+}
