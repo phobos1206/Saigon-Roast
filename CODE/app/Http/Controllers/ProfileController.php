@@ -1,42 +1,55 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Models;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
-class ProfileController extends Controller
+class Product extends Model
 {
-    public function edit(Request $request)
+    use HasFactory;
+
+    protected $fillable = [
+        'category_id',
+        'name',
+        'slug',
+        'roast_level',
+        'origin',
+        'tasting_notes',
+        'weight_grams',
+        'price',
+        'stock',
+        'image',
+        'description',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'price' => 'integer',
+        'stock' => 'integer',
+        'is_active' => 'boolean',
+    ];
+
+    public function category(): BelongsTo
     {
-        return view('profile.edit', ['user' => $request->user()]);
+        return $this->belongsTo(Category::class);
     }
 
-    public function update(Request $request)
+    public function orderItems(): HasMany
     {
-        $user = $request->user();
+        return $this->hasMany(OrderItem::class);
+    }
 
-        $data = $request->validate([
-            'name'     => ['required', 'string', 'max:100'],
-            'phone'    => ['required', 'regex:/^(0|\+84)[0-9]{9,10}$/'],
-            'address'  => ['required', 'string', 'max:255'],
-            'city'     => ['required', 'string', 'max:100'],
-            'password' => ['nullable', 'string', 'min:6', 'confirmed'],
-        ]);
+    public function getMemberPriceAttribute(): int
+    {
+        $discountPercent = (int) config('shop.member_discount_percent', 10);
+        return (int) round($this->price * (100 - $discountPercent) / 100);
+    }
 
-        $user->fill([
-            'name'    => $data['name'],
-            'phone'   => $data['phone'],
-            'address' => $data['address'],
-            'city'    => $data['city'],
-        ]);
-
-        if (!empty($data['password'])) {
-            $user->password = Hash::make($data['password']);
-        }
-
-        $user->save();
-
-        return back()->with('success', 'Cập nhật thông tin tài khoản thành công.');
+    public function effectivePrice(?User $user = null): int
+    {
+        return $user ? $this->member_price : (int) $this->price;
     }
 }
