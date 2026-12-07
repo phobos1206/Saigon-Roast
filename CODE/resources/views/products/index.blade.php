@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('content')
@@ -50,3 +49,4 @@
     @endif
 </div>
 @endsection
+
