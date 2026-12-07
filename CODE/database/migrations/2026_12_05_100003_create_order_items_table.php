@@ -4,8 +4,6 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-// Requires the `products` table to exist first: rename the timestamp prefix of the
-// orders migrations if the products migration is dated later than 2026_12_05_100002.
 return new class extends Migration {
     public function up(): void
     {
