@@ -12,11 +12,11 @@ return new class extends Migration {
             $table->foreignId('category_id')->nullable()->constrained()->nullOnDelete();
             $table->string('name', 150);
             $table->string('slug', 180)->unique()->nullable();
-            $table->string('roast_level', 50)->nullable();    
-            $table->string('origin', 100)->nullable();       
-            $table->string('tasting_notes', 255)->nullable();  
+            $table->string('roast_level', 50)->nullable();     // Light, Medium, Dark
+            $table->string('origin', 100)->nullable();          // Cầu Đất, Buôn Ma Thuột, Lâm Đồng...
+            $table->string('tasting_notes', 255)->nullable();   // Chocolate, Caramel, Fruity...
             $table->unsignedInteger('weight_grams')->default(250);
-            $table->unsignedBigInteger('price');                
+            $table->unsignedBigInteger('price');                // Giá niêm yết (Guest price - VND nguyên)
             $table->unsignedInteger('stock')->default(0);
             $table->string('image')->nullable();
             $table->text('description')->nullable();
