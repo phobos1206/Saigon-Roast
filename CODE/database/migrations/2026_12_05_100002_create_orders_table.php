@@ -24,7 +24,6 @@ return new class extends Migration {
             $table->timestamp('paid_at')->nullable();
             $table->string('status', 20)->default('pending')->index(); // see App\Enums\OrderStatus
 
-            // All amounts are whole VND, frozen at the moment of purchase.
             $table->unsignedBigInteger('guest_subtotal');
             $table->unsignedBigInteger('member_discount')->default(0);
             $table->unsignedBigInteger('subtotal');
@@ -43,3 +42,4 @@ return new class extends Migration {
         Schema::dropIfExists('orders');
     }
 };
+
