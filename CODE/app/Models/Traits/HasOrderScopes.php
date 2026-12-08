@@ -58,10 +58,3 @@ trait HasOrderScopes
         return $query->where('status', '!=', OrderStatus::Cancelled->value);
     }
 }
-
-
-    public function scopeRevenue(Builder $query): Builder
-    {
-        return $query->where('status', '!=', OrderStatus::Cancelled->value);
-    }
-}
