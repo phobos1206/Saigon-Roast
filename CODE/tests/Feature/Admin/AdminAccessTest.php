@@ -10,6 +10,9 @@ class AdminAccessTest extends AdminTestCase
             route('admin.dashboard'),
             route('admin.orders.index'),
             route('admin.reports.index'),
+            route('admin.products.index'),
+            route('admin.categories.index'),
+            route('admin.coupons.index'),
         ];
     }
 
