@@ -1,55 +1,41 @@
 <?php
 
-namespace App\Models;
+namespace App\Http\Controllers;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
-class Product extends Model
+class ProfileController extends Controller
 {
-    use HasFactory;
-
-    protected $fillable = [
-        'category_id',
-        'name',
-        'slug',
-        'roast_level',
-        'origin',
-        'tasting_notes',
-        'weight_grams',
-        'price',
-        'stock',
-        'image',
-        'description',
-        'is_active',
-    ];
-
-    protected $casts = [
-        'price' => 'integer',
-        'stock' => 'integer',
-        'is_active' => 'boolean',
-    ];
-
-    public function category(): BelongsTo
+    public function edit(Request $request)
     {
-        return $this->belongsTo(Category::class);
+        return view('profile.edit', ['user' => $request->user()]);
     }
 
-    public function orderItems(): HasMany
+    public function update(Request $request)
     {
-        return $this->hasMany(OrderItem::class);
-    }
+        $user = $request->user();
 
-    public function getMemberPriceAttribute(): int
-    {
-        $discountPercent = (int) config('shop.member_discount_percent', 10);
-        return (int) round($this->price * (100 - $discountPercent) / 100);
-    }
+        $data = $request->validate([
+            'name'     => ['required', 'string', 'max:100'],
+            'phone'    => ['required', 'regex:/^(0|\+84)[0-9]{9,10}$/'],
+            'address'  => ['required', 'string', 'max:255'],
+            'city'     => ['required', 'string', 'max:100'],
+            'password' => ['nullable', 'string', 'min:6', 'confirmed'],
+        ], [
+            'phone.regex' => 'Vui lòng nhập số điện thoại Việt Nam hợp lệ (VD: 0901234567).',
+        ]);
 
-    public function effectivePrice(?User $user = null): int
-    {
-        return $user ? $this->member_price : (int) $this->price;
+        // Bỏ trống mật khẩu = giữ nguyên.
+        if (blank($data['password'] ?? null)) {
+            unset($data['password']);
+        } else {
+            $data['password'] = Hash::make($data['password']);
+        }
+
+        $user->update($data);
+
+        return redirect()->route('profile.edit')
+            ->with('success', 'Đã cập nhật thông tin tài khoản.');
     }
 }

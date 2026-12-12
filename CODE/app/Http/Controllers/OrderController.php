@@ -1,101 +1,60 @@
 <?php
 
-namespace App\Http\Controllers\Admin;
+namespace App\Http\Controllers;
 
-use App\Enums\OrderStatus;
-use App\Http\Controllers\Controller;
-use App\Http\Requests\Admin\UpdateOrderStatusRequest;
 use App\Models\Order;
-use App\Models\Product;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\ValidationException;
 
 class OrderController extends Controller
 {
+    /** Member: danh sách đơn của chính mình. */
     public function index(Request $request)
     {
-        $orders = Order::latest()
-            ->status($request->input('status'))
-            ->search($request->input('search'))
-            ->paginate(10)
-            ->withQueryString();
+        $orders = $request->user()->orders()->latest()->paginate(10);
 
-        return view('admin.orders.index', compact('orders'));
+        return view('orders.index', compact('orders'));
     }
 
-    public function show(Order $order)
+    /** Trang xác nhận đơn (orders.confirmation) và chi tiết đơn (orders.show). */
+    public function show(Request $request, Order $order)
     {
-        $order->load('items.product', 'user');
+        abort_unless($order->isAccessibleBy($request->user()), 403);
 
-        return view('admin.orders.show', compact('order'));
+        $order->load('items');
+
+        return view('orders.show', [
+            'order'      => $order,
+            'justPlaced' => $request->routeIs('orders.confirmation'),
+        ]);
     }
 
-    public function updateStatus(UpdateOrderStatusRequest $request, Order $order)
+    public function lookupForm()
     {
-        $newStatus = $request->statusEnum();
+        return view('orders.lookup');
+    }
 
-        try {
-            $updatedOrder = DB::transaction(function () use ($order, $newStatus) 
-                $lockedOrder = Order::whereKey($order->getKey())
-                    ->lockForUpdate()
-                    ->firstOrFail();
+    /** Khách vãng lai tra cứu đơn bằng mã đơn + email. */
+    public function lookup(Request $request)
+    {
+        $data = $request->validate([
+            'order_number' => ['required', 'string', 'max:30'],
+            'email'        => ['required', 'email', 'max:150'],
+        ]);
 
-                if (! $lockedOrder->status->canTransitionTo($newStatus)) {
-                    throw ValidationException::withMessages([
-                        'status' => "Không thể chuyển từ \"{$lockedOrder->status->label()}\" sang \"{$newStatus->label()}\".",
-                    ]);
-                }
+        $order = Order::where('order_number', strtoupper(trim($data['order_number'])))
+            ->whereRaw('LOWER(customer_email) = ?', [strtolower(trim($data['email']))])
+            ->first();
 
-                if ($newStatus === OrderStatus::Cancelled) {
-                    $lockedOrder->load('items');
-                    foreach ($lockedOrder->items as $item) {
-                        if ($item->product_id) {
-                            $product = Product::whereKey($item->product_id)
-                                ->lockForUpdate()
-                                ->first();
-                            if ($product) {
-                                $product->increment('stock', $item->quantity);
-                            }
-                        }
-                    }
-                }
-
-                $lockedOrder->update(['status' => $newStatus]);
-
-                return $lockedOrder->fresh();
-            });
-        } catch (ValidationException $e) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'message' => $e->validator->errors()->first('status'),
-                ], 422);
-            }
-
-            return redirect()
-                ->route('admin.orders.show', $order)
-                ->withErrors($e->errors());
+        // Cùng một thông báo cho mọi trường hợp sai để không lộ đơn nào tồn tại.
+        if (! $order) {
+            return back()->withInput()
+                ->withErrors(['order_number' => 'Không tìm thấy đơn hàng khớp với mã đơn và email này.']);
         }
 
-        $message = "Đã cập nhật trạng thái đơn #{$updatedOrder->order_number} sang \"{$updatedOrder->status->label()}\".";
-
-        if ($request->expectsJson()) {
-            return response()->json([
-                'message' => $message,
-                'status' => $updatedOrder->status->value,
-                'label' => $updatedOrder->status->label(),
-                'badge_class' => $updatedOrder->status->badgeClass(),
-                'allowed_transitions' => collect($updatedOrder->status->allowedTransitions())
-                    ->map(fn (OrderStatus $st) => [
-                        'value' => $st->value,
-                        'label' => $st->label(),
-                    ])
-                    ->values(),
-            ]);
+        if (! in_array($order->id, (array) session('guest_order_ids', []))) {
+            session()->push('guest_order_ids', $order->id);
         }
 
-        return redirect()
-            ->route('admin.orders.show', $updatedOrder)
-            ->with('success', $message);
+        return redirect()->route('orders.confirmation', $order);
     }
 }
