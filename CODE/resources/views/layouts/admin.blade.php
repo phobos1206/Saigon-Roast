@@ -59,9 +59,18 @@
                        href="{{ route('admin.reports.index') }}">Báo cáo (Reports)</a>
                 </li>
                 <hr class="border-light opacity-25">
-                <li class="nav-item"><a class="nav-link" href="#">Sản phẩm (Products)</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Danh mục (Categories)</a></li>
-                <li class="nav-item"><a class="nav-link" href="#">Mã giảm giá (Coupons)</a></li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('admin.products.*') ? 'active' : '' }}"
+                       href="{{ route('admin.products.index') }}">Sản phẩm (Products)</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"
+                       href="{{ route('admin.categories.index') }}">Danh mục (Categories)</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {{ request()->routeIs('admin.coupons.*') ? 'active' : '' }}"
+                       href="{{ route('admin.coupons.index') }}">Mã giảm giá (Coupons)</a>
+                </li>
             </ul>
         </nav>
 
